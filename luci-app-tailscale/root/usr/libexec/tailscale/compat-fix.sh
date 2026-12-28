@@ -95,6 +95,10 @@ desired_subnets() {
 sync_routes() {
 	local desired current c changed=0 added='' removed=''
 	desired="$(desired_subnets | tr '\n' ' ')"
+	# While tailscaled is starting, table 52 may be empty for a few seconds.
+	# Never wipe existing rules in that window -- a stale rule is harmless
+	# (lookup falls through), but deleting a live one breaks connectivity.
+	[ -n "$desired" ] || return 0
 	current="$(managed_rules | tr '\n' ' ')"
 	for c in $current; do
 		case " $desired " in
@@ -120,21 +124,43 @@ sync_routes() {
 }
 
 install_connmark() {
-	local lib tmp pkg
+	local lib tmp pkg dir src arch
 	[ -s "$IPT_DIR/libxt_connmark.so" ] && [ -s "$IPT_DIR/libxt_CONNMARK.so" ] && return 0
-	command -v apk >/dev/null 2>&1 || return 0
-	tmp="$(mktemp -d /tmp/ts-connmark.XXXXXX)" || return 0
-	if ( cd "$tmp" && apk fetch --no-cache iptables-mod-conntrack-extra >/dev/null 2>&1 ); then
-		pkg="$(ls "$tmp"/iptables-mod-conntrack-extra-*.apk 2>/dev/null | head -n 1)"
-		if [ -n "$pkg" ] && apk --allow-untrusted extract --destination "$tmp/extracted" "$pkg" >/dev/null 2>&1; then
-			for lib in libxt_connmark.so libxt_CONNMARK.so; do
-				if [ -s "$tmp/extracted/usr/lib/iptables/$lib" ]; then
-					cp -f "$tmp/extracted/usr/lib/iptables/$lib" "$IPT_DIR/$lib" && chmod 755 "$IPT_DIR/$lib"
-				fi
-			done
+
+	# 1) Prefer apk fetch + extract: exact match for the running package set.
+	if [ "${TS_FORCE_OFFLINE:-0}" != "1" ] && command -v apk >/dev/null 2>&1; then
+		tmp="$(mktemp -d /tmp/ts-connmark.XXXXXX)" || return 0
+		if ( cd "$tmp" && apk fetch --no-cache iptables-mod-conntrack-extra >/dev/null 2>&1 ); then
+			pkg="$(ls "$tmp"/iptables-mod-conntrack-extra-*.apk 2>/dev/null | head -n 1)"
+			if [ -n "$pkg" ] && apk --allow-untrusted extract --destination "$tmp/extracted" "$pkg" >/dev/null 2>&1; then
+				for lib in libxt_connmark.so libxt_CONNMARK.so; do
+					if [ -s "$tmp/extracted/usr/lib/iptables/$lib" ]; then
+						cp -f "$tmp/extracted/usr/lib/iptables/$lib" "$IPT_DIR/$lib" && chmod 755 "$IPT_DIR/$lib"
+					fi
+				done
+			fi
 		fi
+		rm -rf "$tmp"
 	fi
-	rm -rf "$tmp"
+
+	# 2) Offline fallback: bundled aarch64 .so shipped with this package.
+	#    Only use when the device itself is aarch64; never install mismatched arch.
+	if [ ! -s "$IPT_DIR/libxt_connmark.so" ] || [ ! -s "$IPT_DIR/libxt_CONNMARK.so" ]; then
+		arch="$( . /etc/openwrt_release 2>/dev/null; printf '%s' "${DISTRIB_ARCH:-}" )"
+		case "$arch" in
+			aarch64*)
+				[ "$(uname -m)" = "aarch64" ] || return 0
+				for dir in "$(dirname "$0")/compat-bin" "/usr/libexec/tailscale/compat-bin"; do
+					for lib in libxt_connmark.so libxt_CONNMARK.so; do
+						[ -s "$IPT_DIR/$lib" ] && continue
+						src="$dir/$lib"
+						[ -s "$src" ] && cp -f "$src" "$IPT_DIR/$lib" && chmod 755 "$IPT_DIR/$lib"
+					done
+				done
+				;;
+		esac
+	fi
+
 	if [ -s "$IPT_DIR/libxt_connmark.so" ] && [ -s "$IPT_DIR/libxt_CONNMARK.so" ]; then
 		logger -t tailscale-compat 'installed connmark xtables extensions (no kmod)' 2>/dev/null || :
 		/etc/init.d/tailscale restart >/dev/null 2>&1 || :

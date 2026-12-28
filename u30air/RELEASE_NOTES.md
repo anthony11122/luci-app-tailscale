@@ -1,14 +1,14 @@
-# Release Note — v2.0.8-u30air
+# Release Note — v2.0.9-u30air
 
 **发布日期**：2026-12-28（北京时间）
 **专版对象**：u30air / mu300 5G 路由器（OpenWrt 25.12.6，armsr/armv8，厂商定制内核 6.18.67，5G WAN `sipa_eth0` 为 `/8` 地址）
 **构建方式**：GitHub Actions（`.github/workflows/tailscale.yaml`，`openwrt-24.10` / `openwrt-25.12` SDK），产出 apk + ipk。
 
-## 本版变更（相对 v2.0.7-u30air）
+## 本版变更（相对 v2.0.8-u30air）
 
-- `compat-fix.sh` 的 `sync_routes` 仅在规则实际增删时写 `tailscale-compat` 日志，并区分 `added:` / `removed:`；无变化时静默，避免 hotplug 频繁触发刷日志。
-- 修复 `desired` / `current` 集合比较时的换行符问题（改为空格分隔），避免已有正确规则被误判为过期而先删后加。
-- `PKG_VERSION` 升至 2.0.8。
+- **离线兜底**：包内新增 `root/usr/libexec/tailscale/compat-bin/libxt_connmark.so`、`libxt_CONNMARK.so`（aarch64 版，来自 `iptables-mod-conntrack-extra-1.8.10-r3`）。`install_connmark` 优先在线 `apk fetch` + `extract` 提取 `.so`，离线时回退到包内 `.so`；仅当设备 `DISTRIB_ARCH` 为 `aarch64_*` 且 `uname -m = aarch64` 时才拷贝，避免装错架构。实测删除两个 `.so` 后以 `TS_FORCE_OFFLINE=1` 运行可完整恢复（sha256 一致）。
+- **启动期保护**：`sync_routes` 在 `desired` 为空时不再删除现有 5199 规则，避免 tailscaled 重启瞬间 table 52 尚未填充导致误删、断连。实测 `/etc/init.d/tailscale restart` 后规则保留、ping 10.23.5.1 正常。
+- `PKG_VERSION` 升至 2.0.9。
 
 ## 本版修复
 
@@ -27,11 +27,12 @@
 
 ## 变更文件
 
-- `luci-app-tailscale/root/usr/libexec/tailscale/compat-fix.sh`（新增）：动态路由修复 + connmark 扩展 + mangle 链修复
+- `luci-app-tailscale/root/usr/libexec/tailscale/compat-fix.sh`（新增）：动态路由修复 + connmark 扩展（在线/离线）+ mangle 链修复
+- `luci-app-tailscale/root/usr/libexec/tailscale/compat-bin/*.so`（新增）：aarch64 离线 connmark 扩展备份
 - `luci-app-tailscale/root/etc/hotplug.d/iface/99-tailscale-subnet-routes`（新增）：网口变化重算路由
 - `luci-app-tailscale/root/etc/init.d/tailscale`：启动后调用 compat-fix.sh
 - `.github/workflows/tailscale.yaml`：支持 `workflow_dispatch.inputs.tag_suffix`（本次传 `-u30air`）
-- `luci-app-tailscale/Makefile`：`PKG_VERSION` 升至 2.0.8
+- `luci-app-tailscale/Makefile`：`PKG_VERSION` 升至 2.0.9
 - `README.md` / `CN_README.md`、`u30air/README.md`：文档入口与说明
 
 ## 诊断命令
