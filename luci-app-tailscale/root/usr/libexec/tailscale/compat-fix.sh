@@ -93,23 +93,29 @@ desired_subnets() {
 }
 
 sync_routes() {
-	local desired current c
-	desired="$(desired_subnets)"
-	current="$(managed_rules)"
+	local desired current c changed=0 added='' removed=''
+	desired="$(desired_subnets | tr '\n' ' ')"
+	current="$(managed_rules | tr '\n' ' ')"
 	for c in $current; do
 		case " $desired " in
 			*" $c "*) ;;
-			*) ip -4 rule del pref "$TS_PREF" to "$c" lookup "$TS_TABLE" 2>/dev/null ;;
+			*) ip -4 rule del pref "$TS_PREF" to "$c" lookup "$TS_TABLE" 2>/dev/null && {
+				changed=1
+				removed="$removed $c"
+			} ;;
 		esac
 	done
 	for c in $desired; do
 		case " $current " in
 			*" $c "*) ;;
-			*) ip -4 rule add pref "$TS_PREF" to "$c" lookup "$TS_TABLE" 2>/dev/null ;;
+			*) ip -4 rule add pref "$TS_PREF" to "$c" lookup "$TS_TABLE" 2>/dev/null && {
+				changed=1
+				added="$added $c"
+			} ;;
 		esac
 	done
-	if [ -n "$desired" ]; then
-		logger -t tailscale-compat "restored subnet routes via table $TS_TABLE: $(echo "$desired" | tr '\n' ' ')" 2>/dev/null || :
+	if [ "$changed" = "1" ]; then
+		logger -t tailscale-compat "subnet routes updated via table $TS_TABLE (added:${added:-none} removed:${removed:-none})" 2>/dev/null || :
 	fi
 }
 

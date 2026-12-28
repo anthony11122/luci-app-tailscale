@@ -1,6 +1,6 @@
 # u30air / mu300 OpenWrt Tailscale 兼容修复
 
-对应 `luci-app-tailscale` **v2.0.7-u30air**（由 GitHub Actions 编译，随 apk/ipk 一起分发，无需额外安装脚本）。
+对应 `luci-app-tailscale` **v2.0.8-u30air**（由 GitHub Actions 编译，随 apk/ipk 一起分发，无需额外安装脚本）。
 
 修复逻辑已集成到 `luci-app-tailscale` 包内：
 

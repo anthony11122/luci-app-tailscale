@@ -1,8 +1,14 @@
-# Release Note — v2.0.7-u30air
+# Release Note — v2.0.8-u30air
 
 **发布日期**：2026-12-28（北京时间）
 **专版对象**：u30air / mu300 5G 路由器（OpenWrt 25.12.6，armsr/armv8，厂商定制内核 6.18.67，5G WAN `sipa_eth0` 为 `/8` 地址）
 **构建方式**：GitHub Actions（`.github/workflows/tailscale.yaml`，`openwrt-24.10` / `openwrt-25.12` SDK），产出 apk + ipk。
+
+## 本版变更（相对 v2.0.7-u30air）
+
+- `compat-fix.sh` 的 `sync_routes` 仅在规则实际增删时写 `tailscale-compat` 日志，并区分 `added:` / `removed:`；无变化时静默，避免 hotplug 频繁触发刷日志。
+- 修复 `desired` / `current` 集合比较时的换行符问题（改为空格分隔），避免已有正确规则被误判为过期而先删后加。
+- `PKG_VERSION` 升至 2.0.8。
 
 ## 本版修复
 
@@ -25,7 +31,7 @@
 - `luci-app-tailscale/root/etc/hotplug.d/iface/99-tailscale-subnet-routes`（新增）：网口变化重算路由
 - `luci-app-tailscale/root/etc/init.d/tailscale`：启动后调用 compat-fix.sh
 - `.github/workflows/tailscale.yaml`：支持 `workflow_dispatch.inputs.tag_suffix`（本次传 `-u30air`）
-- `luci-app-tailscale/Makefile`：`PKG_VERSION` 升至 2.0.7
+- `luci-app-tailscale/Makefile`：`PKG_VERSION` 升至 2.0.8
 - `README.md` / `CN_README.md`、`u30air/README.md`：文档入口与说明
 
 ## 诊断命令
