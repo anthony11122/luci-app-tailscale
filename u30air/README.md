@@ -33,7 +33,7 @@ u30air / mu300 的 5G WAN `sipa_eth0` 拿到 `/8` 地址（如 `10.115.194.197/8
 
 **修复**
 
-`compat-fix.sh` 检测缺失时，优先 `apk fetch iptables-mod-conntrack-extra` + `apk --allow-untrusted extract` 只提取 `libxt_connmark.so`、`libxt_CONNMARK.so` 到 `/usr/lib/iptables/`（不装 kmod）；离线时回退到包内 `compat-bin/` 附带的 aarch64 版 `.so`（仅当设备 `DISTRIB_ARCH` 为 `aarch64_*` 且 `uname -m = aarch64` 时使用，避免装错架构）。随后仅当 `mangle OUTPUT` 是空的 `type filter` 链时删除它，让 iptables-nft 重建 `type route`，并重启 tailscale。
+`compat-fix.sh` 检测缺失时，优先 `apk fetch iptables-mod-conntrack-extra` + `apk --allow-untrusted extract` 只提取 `libxt_connmark.so`、`libxt_CONNMARK.so` 到 `/usr/lib/iptables/`（不装 kmod）；离线时回退到包内 `compat-bin/` 附带的 aarch64 版 `.so.gz`（`gzip -dc` 解压后写入 `/usr/lib/iptables/`；仅当设备 `DISTRIB_ARCH` 为 `aarch64_*` 且 `uname -m = aarch64` 时使用，避免装错架构）。随后仅当 `mangle OUTPUT` 是空的 `type filter` 链时删除它，让 iptables-nft 重建 `type route`，并重启 tailscale。
 
 ## 诊断与手动触发
 

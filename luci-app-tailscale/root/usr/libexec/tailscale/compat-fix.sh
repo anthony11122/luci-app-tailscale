@@ -153,8 +153,13 @@ install_connmark() {
 				for dir in "$(dirname "$0")/compat-bin" "/usr/libexec/tailscale/compat-bin"; do
 					for lib in libxt_connmark.so libxt_CONNMARK.so; do
 						[ -s "$IPT_DIR/$lib" ] && continue
-						src="$dir/$lib"
-						[ -s "$src" ] && cp -f "$src" "$IPT_DIR/$lib" && chmod 755 "$IPT_DIR/$lib"
+						src="$dir/$lib.gz"
+						if [ -s "$src" ] && gzip -dc "$src" > "$IPT_DIR/$lib.u30air-new" 2>/dev/null; then
+							mv -f "$IPT_DIR/$lib.u30air-new" "$IPT_DIR/$lib"
+							chmod 755 "$IPT_DIR/$lib"
+						else
+							rm -f "$IPT_DIR/$lib.u30air-new"
+						fi
 					done
 				done
 				;;
