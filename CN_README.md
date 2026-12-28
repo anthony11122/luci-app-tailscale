@@ -113,6 +113,10 @@ opkg install luci-i18n-tailscale-zh-cn_*_all.ipk  # 中文
 
 在设置页可从设备当前 LAN 候选网段中多选，也可添加自定义 CIDR。宣告路由后，通常还需要在 Tailscale 管理控制台批准路由；其他设备也需开启接受子网路由，才能通过该路由访问 LAN。
 
+## u30air / mu300 专版修复（v2.0.7-u30air）
+
+u30air / mu300（OpenWrt 25.12.6、定制内核 6.18.67、5G WAN 为 `/8` 地址）请见 [`u30air/README.md`](u30air/README.md) 与 [`u30air/RELEASE_NOTES.md`](u30air/RELEASE_NOTES.md)：修复 Tailscale 子网路由被 WAN `/8` 遮蔽、以及 connmark 用户态扩展缺失的问题。
+
 ## 项目地址
 
 - LuCI 管理界面：[`whzhni1/luci-app-tailscale`](https://github.com/whzhni1/luci-app-tailscale)

@@ -114,6 +114,10 @@ Scheduled updates are disabled by default. Once enabled, you can set the executi
 
 On the settings page, you can multi-select from the device's current LAN candidate subnets or add custom CIDR. After advertising routes, they usually need to be approved in the Tailscale admin console; other devices also need to enable accepting subnet routes to access the LAN through this route.
 
+## u30air / mu300 Edition Fix (v2.0.7-u30air)
+
+For u30air / mu300 routers (OpenWrt 25.12.6, custom 6.18.67 kernel, `/8` 5G WAN), see [`u30air/README.md`](u30air/README.md) and [`u30air/RELEASE_NOTES.md`](u30air/RELEASE_NOTES.md). It fixes Tailscale subnet routes being shadowed by the WAN `/8` and the missing `connmark` iptables user-space extensions.
+
 ## Project Links
 
 - LuCI Management Interface: [`whzhni1/luci-app-tailscale`](https://github.com/whzhni1/luci-app-tailscale)
