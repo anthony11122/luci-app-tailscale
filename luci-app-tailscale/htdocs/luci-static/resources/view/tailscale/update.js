@@ -95,7 +95,7 @@ return view.extend({
 			'<table class="tbl"><tr><th>' + _('Installed version') + '</th><td id="luciCurrent">…</td></tr>' +
 			'<tr><th>' + _('Latest version') + '</th><td id="luciTag">…</td></tr>' +
 			'<tr><th>' + _('File') + '</th><td id="luciFile">…</td></tr>' +
-			'<tr><th>' + _('Project repository') + '</th><td><a class="update-project" href="https://github.com/whzhni1/luci-app-tailscale" target="_blank" rel="noopener noreferrer">github.com/whzhni1/luci-app-tailscale</a></td></tr></table>' +
+			'<tr><th>' + _('Project repository') + '</th><td><a class="update-project" href="https://github.com/anthony11122/luci-app-tailscale" target="_blank" rel="noopener noreferrer">github.com/anthony11122/luci-app-tailscale</a></td></tr></table>' +
 			'<div class="btnrow"><button type="button" class="btn sm" id="luciCheck">' + common.icons.icon('refresh') + ' <span>' + _('Check update') + '</span></button>' +
 			'<button type="button" class="btn sm primary" id="luciBtn">' + common.icons.icon('download') + ' <span>' + _('Download and install') + '</span></button></div>' +
 			'<div class="progress"><i id="lpBar"></i></div>' +

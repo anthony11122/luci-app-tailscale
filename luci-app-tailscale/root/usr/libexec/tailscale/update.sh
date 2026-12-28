@@ -513,9 +513,19 @@ ts_sha256_file() {
 ts_api_url() {
 	local source="$1" proj="$2"
 	case "$source" in
-		gitlab) printf '%s' "https://gitlab.com/api/v4/projects/whzhni%2F${proj}/releases" ;;
-		r2) printf '%s' "https://pub-8a57d35d70d5423aac22a3316867e7ce.r2.dev/${proj}/releases" ;;
-		github) printf '%s' "https://api.github.com/repos/whzhni1/${proj}/releases" ;;
+		gitlab)
+			[ "$proj" = "$TS_PKG_LUCI" ] && return 1
+			printf '%s' "https://gitlab.com/api/v4/projects/whzhni%2F${proj}/releases" ;;
+		r2)
+			[ "$proj" = "$TS_PKG_LUCI" ] && return 1
+			printf '%s' "https://pub-8a57d35d70d5423aac22a3316867e7ce.r2.dev/${proj}/releases" ;;
+		github)
+			if [ "$proj" = "$TS_PKG_LUCI" ]; then
+				printf '%s' "https://api.github.com/repos/anthony11122/luci-app-tailscale/releases"
+			else
+				printf '%s' "https://api.github.com/repos/whzhni1/${proj}/releases"
+			fi
+			;;
 		*) return 1 ;;
 	esac
 }
