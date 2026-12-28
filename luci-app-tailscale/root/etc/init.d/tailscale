@@ -635,6 +635,7 @@ start_service() {
 	ts_save_hash network
 	ts_save_hash up
 	( up_service "$bin" "$socket" "$TS_DEF_BOOTWAIT" "$wait_worker"; apply_derp_preference "$bin" "$socket" ) >/dev/null 2>&1 &
+	( sleep 3; [ -x "$lib/compat-fix.sh" ] && "$lib/compat-fix.sh" ) >/dev/null 2>&1 &
 	return 0
 }
 

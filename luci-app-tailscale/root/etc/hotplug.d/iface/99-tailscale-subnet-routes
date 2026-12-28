@@ -1,0 +1,6 @@
+#!/bin/sh
+# Re-sync Tailscale subnet routes after interface changes.
+# Routes are discovered dynamically from table 52 (see compat-fix.sh).
+[ "$ACTION" = "ifdown" ] && exit 0
+[ -x /usr/libexec/tailscale/compat-fix.sh ] || exit 0
+exec /usr/libexec/tailscale/compat-fix.sh --routes-only

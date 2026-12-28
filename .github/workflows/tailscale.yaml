@@ -2,6 +2,11 @@ name: Build luci-app-tailscale
 
 on:
   workflow_dispatch:
+    inputs:
+      tag_suffix:
+        description: 'Release tag suffix (e.g. -u30air)'
+        required: false
+        default: ''
 
 jobs:
   build:
@@ -30,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - id: ver
-        run: echo "tag=v$(awk -F':=' '/^PKG_VERSION:=/{print $2}' luci-app-tailscale/Makefile)" >> $GITHUB_OUTPUT
+        run: echo "tag=v$(awk -F':=' '/^PKG_VERSION:=/{print $2}' luci-app-tailscale/Makefile)${{ inputs.tag_suffix }}" >> $GITHUB_OUTPUT
       - uses: actions/download-artifact@v7
         with:
           path: ipks
