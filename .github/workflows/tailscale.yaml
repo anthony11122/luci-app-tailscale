@@ -22,6 +22,7 @@ jobs:
           FEEDNAME: packages_ci
           PACKAGES: luci-app-tailscale
           NO_REFRESH_CHECK: true
+          V: s
       - uses: actions/upload-artifact@v6
         with:
           name: ipk-${{ matrix.sdk }}
