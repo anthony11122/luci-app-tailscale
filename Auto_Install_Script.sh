@@ -65,7 +65,7 @@ menu_install() {
 
 for API_NAME in "$@"; do
     echo ""; echo "═══════ $API_NAME ═══════"
-    DATA=$(ensure_cmd curl -sL "https://gitlab.com/api/v4/projects/whzhni%2F${API_NAME}/releases") || { echo "✗ API失败"; continue; }
+    DATA=$(ensure_cmd curl -sL "https://api.github.com/repos/anthony11122/${API_NAME}/releases/latest") || { echo "✗ API失败"; continue; }
     FILES=$(echo "$DATA" | grep -o '"[^"]*\.'"${EXT}"'"' | tr -d '"' | grep -v "/" | sort -u)
     [ -z "$FILES" ] && { echo "✗ 无文件"; continue; }
     

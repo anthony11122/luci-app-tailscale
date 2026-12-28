@@ -14,13 +14,13 @@
 终端执行以下命令：
 
 ```bash
-curl -fsSL "https://gitlab.com/whzhni/tailscale/-/raw/main/Auto_Install_Script.sh" | sh -s luci-app-tailscale
+curl -fsSL "https://raw.githubusercontent.com/anthony11122/luci-app-tailscale/main/Auto_Install_Script.sh" | sh -s luci-app-tailscale
 ```
 
 或：
 
 ```bash
-wget -q -O - "https://gitlab.com/whzhni/tailscale/-/raw/main/Auto_Install_Script.sh" | sh -s luci-app-tailscale
+wget -q -O - "https://raw.githubusercontent.com/anthony11122/luci-app-tailscale/main/Auto_Install_Script.sh" | sh -s luci-app-tailscale
 ```
 
 ### 手动安装
