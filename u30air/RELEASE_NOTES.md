@@ -2,7 +2,7 @@
 
 **发布日期**：2026-12-28（北京时间）
 **专版对象**：u30air / mu300 5G 路由器（OpenWrt 25.12.6，armsr/armv8，厂商定制内核 6.18.67，5G WAN `sipa_eth0` 为 `/8` 地址）
-**基础版本**：`luci-app-tailscale` v2.0.6（LuCI 面板与 rpcd 后端不变，新增设备专版修复包）
+**基础版本**：`luci-app-tailscale` v2.0.6 面板代码（本次 `PKG_VERSION` 升至 2.0.7；LuCI 面板与 rpcd 后端不变，新增设备专版修复包；本 Release 仅含专版修复资产，不含通用面板 apk/ipk）
 
 ## 本版修复
 
